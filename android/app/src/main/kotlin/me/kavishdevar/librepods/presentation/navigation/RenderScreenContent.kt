@@ -297,8 +297,8 @@ fun RenderScreenContent(
             AppAppearanceSettingsRoute(
                 viewModel = appSettingsViewModel,
                 navigateBack = navigateBack,
-                navigateToColorSettings = { navigate(Screen.AppColorSettings) },
-                navigateToHazeSettings = { navigate(Screen.HazeSettings) }
+                navigateToAppColorSettingsScreen = { navigate(Screen.AppColorSettings) },
+                navigateToHazeSettingsScreen = { navigate(Screen.HazeSettings) }
             )
         }
 
