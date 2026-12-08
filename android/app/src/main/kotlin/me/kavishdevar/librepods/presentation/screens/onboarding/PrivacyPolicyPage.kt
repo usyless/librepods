@@ -63,7 +63,7 @@ fun PrivacyPolicyPage(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(R.string.ok),
+                    text = stringResource(R.string.i_agree),
                     style = MaterialTheme.typography.labelLarge
                 )
             }
