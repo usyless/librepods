@@ -200,12 +200,9 @@ aboutLibraries {
 val releaseDir = rootProject.file("../release")
 
 tasks.register<Copy>("collectReleaseArtifacts") {
-    description = "Collects release APKs and AABs into a single directory."
+    description = "Collects release APK into a single directory."
 
-    dependsOn(
-        "assembleFossDebug",
-        "assembleFossRelease"
-    )
+    dependsOn("assembleFossRelease")
 
     into(releaseDir)
 
@@ -214,14 +211,6 @@ tasks.register<Copy>("collectReleaseArtifacts") {
         rename(
             ".*\\.apk",
             "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-release.apk"
-        )
-    }
-
-    from(layout.buildDirectory.dir("outputs/apk/foss/debug")) {
-        include("*.apk")
-        rename(
-            ".*\\.apk",
-            "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-debug.apk"
         )
     }
 }

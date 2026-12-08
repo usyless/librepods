@@ -22,27 +22,17 @@ jobs:
       app_version: ${{ steps.version.outputs.app_version }}
       version_code: ${{ steps.version.outputs.version_code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: zulu
           java-version: 21
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/libs.versions.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
@@ -65,7 +55,7 @@ jobs:
           RELEASE_KEY_PASSWORD=${{ secrets.RELEASE_KEY_PASSWORD }}
           EOF
 
-      - name: Build APKs
+      - name: Build Release APK
         working-directory: android
         run: |
           set -o pipefail
@@ -91,15 +81,10 @@ jobs:
       - id: vars
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk-release
           path: release/*release.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: apk-debug
-          path: release/*debug.apk
 
   release:
     if: >-
@@ -112,40 +97,32 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Download release APK
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: apk-release
           path: artifacts/apk-release
-
-      - name: Download debug APK
-        uses: actions/download-artifact@v4
-        with:
-          name: apk-debug
-          path: artifacts/apk-debug
 
       - name: Create or Update release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_VERSION: ${{ needs.build.outputs.app_version }}
-          SHORT_SHA: ${{ needs.build.outputs.short_sha }}
         run: |
-          TAG="v${APP_VERSION}-${SHORT_SHA}"
-          TITLE="v${APP_VERSION} (${SHORT_SHA})"
-          NOTES="Simplified rootless, foreground-only LibrePods build (no background services, no notifications, no overlays, no network)."
+          TAG="v${APP_VERSION}"
+          TITLE="v${APP_VERSION}"
+          NOTES="Simplified rootless, foreground-only LibrePods release (no background services, no notifications, no overlays, no network)."
 
           if gh release view "$TAG" &>/dev/null; then
-            gh release upload "$TAG" artifacts/apk-release/* artifacts/apk-debug/* --clobber
+            gh release upload "$TAG" artifacts/apk-release/* --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
           else
             gh release create "$TAG" \
               artifacts/apk-release/* \
-              artifacts/apk-debug/* \
               --target "$GITHUB_SHA" \
               --title "$TITLE" \
               --notes "$NOTES"
