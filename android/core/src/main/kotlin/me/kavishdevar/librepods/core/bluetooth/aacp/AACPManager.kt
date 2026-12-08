@@ -59,7 +59,6 @@ import me.kavishdevar.librepods.core.devices.AppleDevice
 import me.kavishdevar.librepods.core.devices.BatterySource
 import me.kavishdevar.librepods.core.devices.BatteryStatus
 import me.kavishdevar.librepods.core.devices.DeviceComponent
-import me.kavishdevar.librepods.core.utils.HeadTracking
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.time.Clock
@@ -146,11 +145,12 @@ class AACPManager(private val device: AppleDevice) {
                             }
 
                         } else if (bytesRead == -1) {
-                            Log.i("AirPodsService", "socket closed (bytesRead = -1)")
+                            Log.i(TAG, "socket closed (bytesRead = -1)")
+                            break
                         }
                     } catch (e: Exception) {
                         Log.i(TAG, "Error reading data, we have probably disconnected.")
-                        e.printStackTrace()
+                        break
                     }
                 }
             }
@@ -1151,17 +1151,7 @@ class AACPManager(private val device: AppleDevice) {
                 SensorServiceType.ACTIVITY,
                 SensorServiceType.CMA,
                 SensorServiceType.DEVMOTION6 -> {
-                    val payload = data.command.payload.toByteArray()
-                    if (!HeadTracking.updateFromPayload(payload)) {
-                        Log.d(TAG, "Ignoring invalid motion report: ${payload.toHexString()}")
-                        return
-                    }
-
-                    if (device.state.value.headTrackingState != BuddyState.ACTIVE) {
-                        device.updateState {
-                            it.copy(headTrackingState = BuddyState.ACTIVE)
-                        }
-                    }
+                    // Head tracking / gestures removed
                 }
 
                 SensorServiceType.HEARTRATE,

@@ -30,8 +30,6 @@ import me.kavishdevar.librepods.core.data.audio.MicrophoneFrame
 import me.kavishdevar.librepods.core.data.audio.MicrophoneState
 import me.kavishdevar.librepods.core.data.recording.Recording
 import me.kavishdevar.librepods.core.data.recording.RecordingState
-import me.kavishdevar.librepods.core.utils.GestureDetector
-import me.kavishdevar.librepods.core.utils.HeadTracking
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -120,12 +118,6 @@ class AppleDevice(
     val aacp = AACPManager(this)
     val att = ATTManager(this)
 
-
-    // ik, probably wrong place. TODO
-    private val gestureDetector by lazy {
-        GestureDetector()
-    }
-
     init {
         updateMetadata {
             it.copy(
@@ -186,6 +178,13 @@ class AppleDevice(
             }
         }
 
+        _connectionState.update {
+            ConnectionState.DISCONNECTED
+        }
+    }
+
+    fun closeSocket() {
+        aacp.disconnect()
         _connectionState.update {
             ConnectionState.DISCONNECTED
         }
@@ -277,83 +276,6 @@ class AppleDevice(
         aacp.sendRename(newName)
         _metadata.update {
             it.copy(name = newName)
-        }
-    }
-
-    fun startHeadTracking() {
-        val sensorServiceType = when (metadata.value.model) {
-            AirPodsModel.AIRPODS_5,
-            AirPodsModel.AIRPODS_5_WCC -> {
-                SensorServiceType.CMA_COMMAND
-            }
-            else -> {
-                if (metadata.value.version3.ifBlank { "8" }.first().digitToInt() >= 8) SensorServiceType.DEVMOTION6 else SensorServiceType.ACTIVITY
-            }
-        }
-        aacp.setSensorServiceReportInterval(
-            sensorServiceType = sensorServiceType,
-            interval = _settings.value.headTrackingInterval
-        )
-        _state.update {
-            it.copy(
-                headTrackingState = BuddyState.WAITING
-            )
-        }
-    }
-
-    fun stopHeadTracking() {
-        val sensorServiceType = when (metadata.value.model) {
-            AirPodsModel.AIRPODS_5,
-            AirPodsModel.AIRPODS_5_WCC -> {
-                SensorServiceType.DEVMOTION6
-            }
-            else -> {
-                if (metadata.value.version3.ifBlank { "8" }.first().digitToInt() >= 8) SensorServiceType.DEVMOTION6 else SensorServiceType.ACTIVITY
-            }
-        }
-        aacp.setSensorServiceReportInterval(
-            sensorServiceType = sensorServiceType,
-            interval = Duration.ZERO
-        )
-        _state.update {
-            it.copy(
-                headTrackingState = BuddyState.INACTIVE,
-            )
-        }
-        gestureDetector.stopDetection()
-    }
-
-    // TODO: multiple callbacks
-    fun detectHeadGestures(callback: (Boolean) -> Unit) {
-        if (state.value.headTrackingState != BuddyState.ACTIVE) startHeadTracking()
-        val started = gestureDetector.startDetection(HeadTracking.motionReport, callback)
-        if (!started) {
-            Log.w(TAG, "Failed to start gesture detection, probably because already running.")
-        }
-    }
-
-    fun setHeadGesturesEnabled(enabled: Boolean) {
-        _settings.update {
-            it.copy(headGesturesEnabled = enabled)
-        }
-    }
-
-    fun setHeadTrackingInterval(interval: Duration) {
-        _settings.update {
-            it.copy(headTrackingInterval = interval)
-        }
-        startHeadTracking()
-    }
-
-    fun setPostureAlertEnabled(enabled: Boolean) {
-        _settings.update {
-            it.copy(postureAlertEnabled = enabled)
-        }
-    }
-
-    fun setPostureAlertThreshold(threshold: Int) {
-        _settings.update {
-            it.copy(postureAlertThreshold = threshold)
         }
     }
 

@@ -60,8 +60,6 @@ import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.flow.debounce
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.core.bluetooth.aacp.types.ControlCommandIdentifier
-import me.kavishdevar.librepods.core.bluetooth.att.ATTHandle
-import me.kavishdevar.librepods.core.data.apple.BuddyState
 import me.kavishdevar.librepods.core.devices.AirPodsSpecs
 import me.kavishdevar.librepods.core.devices.AppleSettings
 import me.kavishdevar.librepods.core.devices.BaseCapability
@@ -72,13 +70,11 @@ import me.kavishdevar.librepods.presentation.components.apple.AboutCard
 import me.kavishdevar.librepods.presentation.components.apple.AudioSettings
 import me.kavishdevar.librepods.presentation.components.apple.BatteryView
 import me.kavishdevar.librepods.presentation.components.apple.CallControlSettings
-import me.kavishdevar.librepods.presentation.components.apple.ConnectionSettings
 import me.kavishdevar.librepods.presentation.components.apple.HearingHealthSettings
 import me.kavishdevar.librepods.presentation.components.apple.NoiseControlSettings
 import me.kavishdevar.librepods.presentation.components.apple.PressAndHoldSettings
 import me.kavishdevar.librepods.presentation.components.primitives.StyledButton
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
-import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledSlider
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
@@ -97,57 +93,34 @@ fun AppleSettingsRoute(
     navigateBack: (() -> Unit)?,
     navigateToRename: () -> Unit,
     navigateToHearingProtection: () -> Unit,
-    navigateToHearingAid: () -> Unit,
     navigateToLeftLongPress: () -> Unit,
     navigateToRightLongPress: () -> Unit,
-    navigateToPurchase: () -> Unit,
     navigateToEqualizer: () -> Unit,
-    navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToVersion: () -> Unit,
     navigateToCallControlScreen: (action: String) -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
-    navigateToRecordingScreen: () -> Unit,
     navigateToDebugScreen: () -> Unit,
-    navigateToHeartRateScreen: () -> Unit,
-    navigateToOverlaySettings: () -> Unit,
-    navigateToProxConnectSettings: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     AppleSettingsScreen(
         uiState = uiState,
-
         setControlCommandInt = { id, value -> viewModel.setControlCommand(id, value) },
         setControlCommandBoolean = { id, value -> viewModel.setControlCommand(id, value) },
-//            setControlCommandByte = { id, value -> viewModel.setControlCommand(id, value) },
-//            setControlCommandValue = { id, value -> viewModel.setControlCommand(id, value) },
-
-        writeATTCharacteristic = viewModel::writeATTCharacteristic,
-
         updateSettings = viewModel::updateSettings,
-
-//            onAutomaticConnectionChanged = viewModel::setAutomaticConnectionEnabled,
         disconnect = viewModel::disconnect,
-
         navigateBack = navigateBack,
         navigateToRename = navigateToRename,
         navigateToHearingProtection = navigateToHearingProtection,
-        navigateToHearingAid = navigateToHearingAid,
         navigateToLeftLongPress = navigateToLeftLongPress,
         navigateToRightLongPress = navigateToRightLongPress,
-        navigateToPurchase = navigateToPurchase,
         navigateToEqualizer = navigateToEqualizer,
-        navigateToHeadTracking = navigateToHeadTracking,
         navigateToAccessibility = navigateToAccessibility,
         navigateToVersion = navigateToVersion,
         navigateToCallControlScreen = navigateToCallControlScreen,
         navigateToMicrophoneSettings = navigateToMicrophoneSettings,
-        navigateToRecordingScreen = navigateToRecordingScreen,
-        navigateToHeartRateScreen = navigateToHeartRateScreen,
         navigateToDebugScreen = navigateToDebugScreen,
-        navigateToOverlaySettings = navigateToOverlaySettings,
-        navigateToProxConnectSettings = navigateToProxConnectSettings
     )
 }
 
@@ -155,46 +128,27 @@ fun AppleSettingsRoute(
 @Composable
 fun AppleSettingsScreen(
     uiState: AppleUiState,
-
     setControlCommandInt: (ControlCommandIdentifier, Int) -> Unit,
     setControlCommandBoolean: (ControlCommandIdentifier, Boolean) -> Unit,
-//        setControlCommandByte: (ControlCommandIdentifier, Byte) -> Unit,
-//        setControlCommandValue: (ControlCommandIdentifier, ByteArray) -> Unit,
-
-    writeATTCharacteristic: (ATTHandle, ByteArray) -> Unit,
-
     updateSettings: (transform: (AppleSettings) -> AppleSettings) -> Unit,
-
-//    onAutomaticEarDetectionChanged: (Boolean) -> Unit,
-//    onAutomaticConnectionChanged: (Boolean) -> Unit,
-
     disconnect: () -> Unit,
-
     navigateBack: (() -> Unit)?,
     navigateToRename: () -> Unit,
     navigateToHearingProtection: () -> Unit,
-    navigateToHearingAid: () -> Unit,
     navigateToLeftLongPress: () -> Unit,
     navigateToRightLongPress: () -> Unit,
-    navigateToPurchase: () -> Unit,
     navigateToEqualizer: () -> Unit,
-    navigateToHeadTracking: () -> Unit,
     navigateToAccessibility: () -> Unit,
     navigateToVersion: () -> Unit,
     navigateToCallControlScreen: (action: String) -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
-    navigateToRecordingScreen: () -> Unit,
-    navigateToHeartRateScreen: () -> Unit,
     navigateToDebugScreen: () -> Unit,
-    navigateToOverlaySettings: () -> Unit,
-    navigateToProxConnectSettings: () -> Unit
 ) {
     val state = uiState.state
     val settings = uiState.settings
     val metadata = uiState.metadata
 
     val spec = AirPodsSpecs.getSpec(metadata.model)
-
     val baseCapabilities = spec.baseCapabilities
 
     val design = LocalDesign.current
@@ -227,15 +181,13 @@ fun AppleSettingsScreen(
                     text = "[debug]" +
                         "\n${state.aacpPackets.size} aacp packets" +
                         "\nstate: ${state.state}" +
-                        "\ncase lid: ${state.caseLidOpen}" +
                         "\nbattery: ${state.battery.format()}" +
                         "\nconnectedDevices: ${state.connectedDevices.joinToString(separator = ",") { it.macAddress.value }}" +
                         "\naudioSource: ${state.audioSource.mac} (${state.audioSource.type})" +
                         "\nprimary: ${state.primaryComponent}",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .padding(8.dp)
+                    modifier = Modifier.padding(8.dp)
                 )
             }
         }
@@ -264,22 +216,15 @@ fun AppleSettingsScreen(
                 )
             }
 
-            val hasHearingAidCapability = baseCapabilities.contains(BaseCapability.HEARING_AID)
             val hasPPECapability = baseCapabilities.contains(BaseCapability.PPE)
-
-            if (hasHearingAidCapability || hasPPECapability) {
-                if (hasPPECapability || uiState.vendorIdHook) {
-                    item(key = "spacer_hearing_health") {
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
+            if (hasPPECapability) {
+                item(key = "spacer_hearing_health") {
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
                 item(key = "hearing_health") {
                     HearingHealthSettings(
                         hasPPECapability = hasPPECapability,
-                        hasHearingAidCapability = hasHearingAidCapability,
-                        vendorIdHook = uiState.vendorIdHook,
                         navigateToHearingProtection = navigateToHearingProtection,
-                        navigateToHearingAid = navigateToHearingAid
                     )
                 }
             }
@@ -311,12 +256,8 @@ fun AppleSettingsScreen(
                     item(key = "adaptive_strength") {
                         AnimatedVisibility(
                             visible = state.controlStates[ControlCommandIdentifier.LISTENING_MODE]?.getOrNull(0)?.toInt() == 4 && design.system == DesignSystem.Material,
-                            enter = remember {
-                                fadeIn() + slideInVertically()
-                            },
-                            exit = remember {
-                                fadeOut() + slideOutVertically()
-                            }
+                            enter = remember { fadeIn() + slideInVertically() },
+                            exit = remember { fadeOut() + slideOutVertically() }
                         ) {
                             val sliderValue = remember {
                                 mutableFloatStateOf(
@@ -346,41 +287,11 @@ fun AppleSettingsScreen(
                                 endImageVector = LocalIcons.current.SpeakerMax,
                                 independent = true,
                                 description = stringResource(R.string.adaptive_audio_description),
-                                enabled = uiState.isPremium
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
-                }
-            }
-
-            if (metadata.version3.isNotBlank() && metadata.version3.first().digitToInt() >= 8) {
-                item(key = "spacer_recording") {
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-                item(key = "recording") {
-                    StyledListItem(
-                        contentText = stringResource(R.string.recorder),
-                        supportingText = stringResource(R.string.recorder_description),
-                        onClick = navigateToRecordingScreen,
-                        orientation = StyledListItemOrientation.Vertical
-                    )
-                }
-            }
-
-            if (baseCapabilities.contains(BaseCapability.HRM)) {
-                val showAlertDisabledMessage = state.hrmState != BuddyState.ACTIVE && settings.hrmAlertEnabled
-                item(key = "spacer_heart_rate") {
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-                item(key = "heart_rate") {
-                    StyledListItem(
-                        contentText = stringResource(R.string.heart_rate),
-                        onClick = navigateToHeartRateScreen,
-                        supportingText = if (showAlertDisabledMessage) stringResource(R.string.heart_rate_alerts_disabled_warning) else state.currentHeartRate?.let { "${it.bpm} bpm" },
-                        orientation = if (showAlertDisabledMessage) StyledListItemOrientation.Vertical else StyledListItemOrientation.Horizontal
-                    )
                 }
             }
 
@@ -415,44 +326,10 @@ fun AppleSettingsScreen(
                 )
             }
 
-//                if (baseCapabilities.contains(BaseCapability.RAW_GESTURES_CONFIG) && !BuildConfig.PLAY_BUILD) {
-//                    item(key = "spacer_camera") { Spacer(modifier = Modifier.height(16.dp)) }
-//                    item(key = "camera_control") {
-//                        StyledListItem(
-//                            to = "camera_control",
-//                            contentText = stringResource(R.string.camera_remote),
-//                            descriptionRes = stringResource(R.string.camera_control_description),
-//                            titleRes = stringResource(R.string.camera_control),
-//                            navController = navController
-//                        )
-//                    }
-//                }
-
-            item(key = "upgrade_button") {
-                if (!uiState.isPremium) {
-                    Spacer(modifier = Modifier.height(28.dp))
-                    StyledButton(
-                        onClick = navigateToPurchase,
-                        backdrop = rememberLayerBackdrop(),
-                        modifier = Modifier.fillMaxWidth(),
-                        maxScale = 0.05f,
-                        surfaceColor = MaterialTheme.colorScheme.primary
-                    ) {
-                        Text(
-                            stringResource(R.string.unlock_advanced_features),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-
             item(key = "spacer_audio") { Spacer(modifier = Modifier.height(16.dp)) }
             item(key = "audio") {
                 val adaptiveVolumeCapability = baseCapabilities.contains(BaseCapability.ADAPTIVE_VOLUME)
                 val conversationAwarenessCapability = baseCapabilities.contains(BaseCapability.CONVERSATION_AWARENESS)
-                val loudSoundReductionCapability = baseCapabilities.contains(BaseCapability.LOUD_SOUND_REDUCTION)
 
                 val adaptiveVolumeChecked = state.controlStates[ControlCommandIdentifier.ADAPTIVE_VOLUME_CONFIG]?.getOrNull(0) == 0x01.toByte()
                 val conversationAwarenessChecked = state.controlStates[ControlCommandIdentifier.CONVERSATION_DETECT_CONFIG]?.getOrNull(0) == 0x01.toByte()
@@ -460,7 +337,6 @@ fun AppleSettingsScreen(
                 AudioSettings(
                     adaptiveVolumeCapability = adaptiveVolumeCapability,
                     conversationAwarenessCapability = conversationAwarenessCapability,
-                    loudSoundReductionCapability = loudSoundReductionCapability,
                     customEqCapability = metadata.version3.isNotBlank() && metadata.version3.first().digitToInt() >= 9,
                     adaptiveVolumeChecked = adaptiveVolumeChecked,
                     onAdaptiveVolumeCheckedChange = { checked ->
@@ -469,36 +345,14 @@ fun AppleSettingsScreen(
                             checked
                         )
                     },
-                    conversationAwarenessChecked = conversationAwarenessChecked && uiState.isPremium,
+                    conversationAwarenessChecked = conversationAwarenessChecked,
                     onConversationAwarenessCheckedChange = { checked ->
                         setControlCommandBoolean(
                             ControlCommandIdentifier.CONVERSATION_DETECT_CONFIG,
                             checked
                         )
                     },
-                    loudSoundReductionChecked = state.loudSoundReductionEnabled,
-                    onLoudSoundReductionCheckedChange = { checked ->
-                        writeATTCharacteristic(
-                            ATTHandle.LOUD_SOUND_REDUCTION,
-                            byteArrayOf(if (checked) 0x01.toByte() else 0x00.toByte())
-                        )
-                    },
                     navigateToEqualizer = navigateToEqualizer,
-                    vendorIdHook = uiState.vendorIdHook,
-                    isPremium = uiState.isPremium
-                )
-            }
-
-            item(key = "spacer_connection") { Spacer(modifier = Modifier.height(16.dp)) }
-            item(key = "connection") {
-                ConnectionSettings(
-                    automaticEarDetectionEnabled = state.controlStates[ControlCommandIdentifier.EAR_DETECTION_CONFIG]?.getOrNull(0) == 0x01.toByte() || settings.earDetectionEnabled,
-                    onAutomaticEarDetectionChanged = { enabled -> setControlCommandBoolean(ControlCommandIdentifier.EAR_DETECTION_CONFIG, enabled); updateSettings { it.copy(earDetectionEnabled = enabled) } },
-                    automaticConnectionEnabled = state.controlStates[ControlCommandIdentifier.SMART_ROUTING_MODE]?.getOrNull(0) == 0x01.toByte(),
-                    onAutomaticConnectionChanged = { setControlCommandBoolean(ControlCommandIdentifier.SMART_ROUTING_MODE, it) },
-                    disconnectWhenNotWearing = settings.disconnectWhenNotWearing,
-                    onDisconnectWhenNotWearingChanged = { enabled -> updateSettings { it.copy(disconnectWhenNotWearing = enabled) } },
-                    navigateToProxConnectSettings = navigateToProxConnectSettings
                 )
             }
 
@@ -529,18 +383,6 @@ fun AppleSettingsScreen(
                         label = stringResource(R.string.sleep_detection),
                         checked = state.controlStates[id]?.getOrNull(0) == 0x01.toByte(),
                         onCheckedChange = { setControlCommandBoolean(id, it) },
-                        enabled = uiState.isPremium
-                    )
-                }
-            }
-
-            if (baseCapabilities.contains(BaseCapability.HEAD_GESTURES)) {
-                item(key = "spacer_head_tracking") { Spacer(modifier = Modifier.height(16.dp)) }
-                item(key = "head_tracking") {
-                    StyledListItem(
-                        contentText = stringResource(R.string.head_gestures),
-                        supportingText = if (settings.headGesturesEnabled) stringResource(R.string.on) else stringResource(R.string.off),
-                        onClick = navigateToHeadTracking
                     )
                 }
             }
@@ -573,14 +415,6 @@ fun AppleSettingsScreen(
                         onCheckedChange = { setControlCommandBoolean(id, it) }
                     )
                 }
-            }
-
-            item(key = "spacer_overlay_settings") { Spacer(modifier = Modifier.height(16.dp)) }
-            item(key = "overlay_settings") {
-                StyledListItem(
-                    contentText = stringResource(R.string.overlay_settings),
-                    onClick = navigateToOverlaySettings
-                )
             }
 
             item(key = "spacer_about") { Spacer(modifier = Modifier.height(32.dp)) }
@@ -648,33 +482,21 @@ fun AppleSettingsScreenPreviewApple() {
     ) {
         AppleSettingsScreen(
             uiState = AppleUiState(),
-
             setControlCommandInt = { _, _ -> },
             setControlCommandBoolean = { _, _ -> },
-            writeATTCharacteristic = { _, _ -> },
-
             updateSettings = { _ -> },
-
             disconnect = {},
-
             navigateBack = null,
             navigateToRename = {},
             navigateToHearingProtection = {},
-            navigateToHearingAid = {},
             navigateToLeftLongPress = {},
             navigateToRightLongPress = {},
-            navigateToPurchase = {},
             navigateToEqualizer = {},
-            navigateToHeadTracking = {},
             navigateToAccessibility = {},
             navigateToVersion = {},
             navigateToCallControlScreen = {},
             navigateToMicrophoneSettings = {},
-            navigateToRecordingScreen = {},
-            navigateToHeartRateScreen = {},
             navigateToDebugScreen = {},
-            navigateToOverlaySettings = {},
-            navigateToProxConnectSettings = {}
         )
     }
 }
@@ -689,33 +511,21 @@ fun AppleSettingsScreenPreviewMaterial() {
     ) {
         AppleSettingsScreen(
             uiState = AppleUiState(),
-
             setControlCommandInt = { _, _ -> },
             setControlCommandBoolean = { _, _ -> },
-            writeATTCharacteristic = { _, _ -> },
-
             updateSettings = { _ -> },
-
             disconnect = {},
-
             navigateBack = null,
             navigateToRename = {},
             navigateToHearingProtection = {},
-            navigateToHearingAid = {},
             navigateToLeftLongPress = {},
             navigateToRightLongPress = {},
-            navigateToPurchase = {},
             navigateToEqualizer = {},
-            navigateToHeadTracking = {},
             navigateToAccessibility = {},
             navigateToVersion = {},
             navigateToCallControlScreen = {},
             navigateToMicrophoneSettings = {},
-            navigateToRecordingScreen = {},
-            navigateToHeartRateScreen = {},
             navigateToDebugScreen = {},
-            navigateToOverlaySettings = {},
-            navigateToProxConnectSettings = {}
         )
     }
 }

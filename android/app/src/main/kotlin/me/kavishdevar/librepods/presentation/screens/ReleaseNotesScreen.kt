@@ -122,28 +122,10 @@ fun ReleaseNotesScreen(
             )
 
             val versionName = BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-play")
-            val url = "https://github.com/kavishdevar/librepods/releases/v$versionName"
-            val fullText = "${stringResource(R.string.version)} $versionName"
-            val textColor = MaterialTheme.colorScheme.primary
-
-            val annotatedString = buildAnnotatedString {
-                append(fullText)
-                addLink(
-                    url = LinkAnnotation.Url(
-                        url = url,
-                        styles = TextLinkStyles(
-                            style = SpanStyle(color = textColor)
-                        )
-                    ),
-                    start = 0,
-                    end = fullText.length
-                )
-            }
             Text(
-                text = annotatedString,
+                text = "${stringResource(R.string.version)} $versionName",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.tertiary,
-                textDecoration = TextDecoration.Underline
             )
 
             Spacer(modifier = Modifier.height(16.dp))

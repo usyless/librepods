@@ -96,6 +96,8 @@ android {
             }
             if (releaseSigningAvailable) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
             }
             defaultConfig {
                 minSdk = 33
@@ -104,6 +106,8 @@ android {
         debug {
             if (releaseSigningAvailable) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                signingConfig = signingConfigs.getByName("debug")
             }
             versionNameSuffix = "-debug"
             defaultConfig {
@@ -115,12 +119,6 @@ android {
         create("foss") {
             dimension = "env"
             buildConfigField("Boolean", "PLAY_BUILD", "false")
-        }
-        create("play") {
-            dimension = "env"
-            buildConfigField("Boolean", "PLAY_BUILD", "true")
-            versionNameSuffix = "-play"
-            minSdk = 36
         }
     }
     compileOptions {
@@ -175,18 +173,11 @@ dependencies {
     implementation(libs.haze.glass.material3)
     implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.compose.material.icons.core)
-    implementation(libs.billing)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.aboutlibraries.compose)
     implementation(libs.aboutlibraries.compose.m3)
     implementation(libs.backdrop)
-//    implementation(libs.hilt)
-//    implementation(libs.hilt.compiler)
-    compileOnly(libs.libxposed.api)
-    implementation(libs.libxposed.service)
-    implementation(libs.play.review)
-    implementation(libs.play.review.ktx)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
@@ -195,8 +186,6 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
     implementation(libs.kotlinx.serialization.cbor)
     implementation(libs.protobuf.kotlin)
-//    compileOnly(files("../../../framework-classes.jar"))
-    implementation(libs.androidx.healthconnect.client)
     implementation(libs.materialKolor.material3)
 }
 
@@ -215,8 +204,7 @@ tasks.register<Copy>("collectReleaseArtifacts") {
 
     dependsOn(
         "assembleFossDebug",
-        "assembleFossRelease",
-        "bundlePlayRelease"
+        "assembleFossRelease"
     )
 
     into(releaseDir)
@@ -235,9 +223,5 @@ tasks.register<Copy>("collectReleaseArtifacts") {
             ".*\\.apk",
             "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-debug.apk"
         )
-    }
-
-    from(layout.buildDirectory.dir("outputs/bundle/playRelease")) {
-        include("*.aab")
     }
 }

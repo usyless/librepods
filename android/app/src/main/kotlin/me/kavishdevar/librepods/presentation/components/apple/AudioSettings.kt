@@ -32,7 +32,6 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 fun AudioSettings(
     adaptiveVolumeCapability: Boolean,
     conversationAwarenessCapability: Boolean,
-    loudSoundReductionCapability: Boolean,
     customEqCapability: Boolean,
 
     adaptiveVolumeChecked: Boolean,
@@ -41,15 +40,9 @@ fun AudioSettings(
     conversationAwarenessChecked: Boolean,
     onConversationAwarenessCheckedChange: (Boolean) -> Unit,
 
-    loudSoundReductionChecked: Boolean,
-    onLoudSoundReductionCheckedChange: (Boolean) -> Unit,
-
     navigateToEqualizer: () -> Unit,
-
-    vendorIdHook: Boolean,
-    isPremium: Boolean
 ) {
-    if (adaptiveVolumeCapability || conversationAwarenessCapability || loudSoundReductionCapability) {
+    if (adaptiveVolumeCapability || conversationAwarenessCapability || customEqCapability) {
         StyledList(title = stringResource(R.string.audio)) {
             if (adaptiveVolumeCapability) {
                 styledToggle(
@@ -57,7 +50,6 @@ fun AudioSettings(
                     description = stringResource(R.string.personalized_volume_description),
                     checked = adaptiveVolumeChecked,
                     onCheckedChange = onAdaptiveVolumeCheckedChange,
-                    enabled = isPremium,
                 )
             }
 
@@ -67,17 +59,6 @@ fun AudioSettings(
                     description = stringResource(R.string.conversation_awareness_description),
                     checked = conversationAwarenessChecked,
                     onCheckedChange = onConversationAwarenessCheckedChange,
-                    enabled = isPremium,
-                )
-            }
-
-            if (loudSoundReductionCapability && vendorIdHook) {
-                styledToggle(
-                    label = stringResource(R.string.loud_sound_reduction),
-                    description = stringResource(R.string.loud_sound_reduction_description),
-                    checked = loudSoundReductionChecked,
-                    onCheckedChange = onLoudSoundReductionCheckedChange,
-                    enabled = isPremium,
                 )
             }
 

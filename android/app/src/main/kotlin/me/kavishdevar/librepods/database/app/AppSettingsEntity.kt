@@ -1,6 +1,5 @@
 package me.kavishdevar.librepods.database.app
 
-import android.bluetooth.le.ScanSettings
 import androidx.annotation.FloatRange
 import androidx.compose.ui.graphics.Color
 import androidx.room3.ColumnInfo
@@ -12,10 +11,8 @@ import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.data.app.FontSettings
 import me.kavishdevar.librepods.data.app.IconStyle
-import me.kavishdevar.librepods.data.app.IslandSettings
 import me.kavishdevar.librepods.data.app.LibrePodsHazeBlurStyle
 import me.kavishdevar.librepods.data.app.NightTheme
-import me.kavishdevar.librepods.data.app.ProximityCardSettings
 
 @Entity
 data class AppSettingsEntity(
@@ -66,20 +63,8 @@ data class AppSettingsEntity(
     val debugMode: Boolean = false,
 
     @ColumnInfo(defaultValue = "1")
-    val bleScanMode: Int = ScanSettings.SCAN_MODE_BALANCED,
-
-    @ColumnInfo(defaultValue = "250")
-    val bleReportDelay: Long = 250L,
-
-    @ColumnInfo(defaultValue = "1")
     val swipeAnywhereForBack: Boolean = true,
 
     @ColumnInfo(defaultValue = "X'BFFF'")
     val accessibilitySettings: AccessibilitySettings = AccessibilitySettings(),
-
-    @ColumnInfo(defaultValue = "X'BFFF'")
-    val islandSettings: IslandSettings = IslandSettings(),
-
-    @ColumnInfo(defaultValue = "X'BFFF'")
-    val proximityCardSettings: ProximityCardSettings = ProximityCardSettings()
 )
