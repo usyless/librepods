@@ -99,15 +99,17 @@ class DeviceManager(
             Log.w(TAG, "Error unregistering bluetoothReceiver: $e")
         }
 
-        _devices.value.values.forEach { device ->
-            if (device is AppleDevice) {
-                device.closeSocket()
-            }
-        }
+        val devicesToClose = _devices.value.values.filterIsInstance<AppleDevice>()
         _devices.value = emptyMap()
 
         scope?.cancel("DeviceManager stopped")
         scope = null
+
+        if (devicesToClose.isNotEmpty()) {
+            CoroutineScope(Dispatchers.IO).launch {
+                devicesToClose.forEach { it.closeSocket() }
+            }
+        }
     }
 
     private fun loadDevices() {
@@ -115,6 +117,8 @@ class DeviceManager(
         val bondedDevices = bluetoothAdapter.bondedDevices ?: return
 
         bondedDevices.forEach { bluetoothDevice ->
+            val mac = MacAddress(bluetoothDevice.address)
+            if (_devices.value.containsKey(mac)) return@forEach
             val device = createDevice(bluetoothDevice)
             if (device != null) {
                 _devices.update { it + (device.macAddress to device) }
@@ -170,15 +174,17 @@ class DeviceManager(
         if (device is AppleDevice) {
             scope?.launch {
                 appleRepository.load(device.macAddress)?.let { entity ->
-                    device.loadInitialState(
-                        state = AppleState().copy(
-                            capabilities = entity.cache.capabilities,
-                            magicKeys = entity.cache.magicKeys,
-                            controlStates = entity.cache.controlStates,
-                        ),
-                        settings = entity.settings,
-                        metadata = entity.metadata
-                    )
+                    if (device.state.value.aacpPackets.isEmpty() && device.state.value.battery.isEmpty()) {
+                        device.loadInitialState(
+                            state = AppleState().copy(
+                                capabilities = entity.cache.capabilities,
+                                magicKeys = entity.cache.magicKeys,
+                                controlStates = entity.cache.controlStates,
+                            ),
+                            settings = entity.settings,
+                            metadata = entity.metadata
+                        )
+                    }
                 }
 
                 observeAppleState(device)
@@ -199,10 +205,9 @@ class DeviceManager(
                         appDataRepository.updateState { it.copy(hasConnectedToAACP = true) }
                     }
                 }
-                if (state.capabilities != previousState.capabilities && state.capabilities.isNotEmpty()) {
-                    appleRepository.saveCacheFromState(device.macAddress, state)
-                }
-                if (state.controlStates != previousState.controlStates && state.controlStates.isNotEmpty()) {
+                val capabilitiesChanged = state.capabilities != previousState.capabilities && state.capabilities.isNotEmpty()
+                val controlStatesChanged = state.controlStates != previousState.controlStates && state.controlStates.isNotEmpty()
+                if (capabilitiesChanged || controlStatesChanged) {
                     appleRepository.saveCacheFromState(device.macAddress, state)
                 }
                 previousState = state

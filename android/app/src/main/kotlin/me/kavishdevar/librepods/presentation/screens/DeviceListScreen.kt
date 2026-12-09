@@ -37,6 +37,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -92,6 +92,7 @@ fun DeviceListScreen(
 ) {
     val design = LocalDesign.current
     val scrollState = rememberScrollState()
+    val ioScope = rememberCoroutineScope()
 
     val density = LocalDensity.current
 
@@ -170,7 +171,7 @@ fun DeviceListScreen(
                         }
                     }
 
-                val connectingShapes = remember {
+                val connectingShapes = remember(design.system, squirclePolygon) {
                     if (design.system == DesignSystem.Apple) {
                         listOf(squirclePolygon)
                     } else {
@@ -187,7 +188,7 @@ fun DeviceListScreen(
                     }
                 }
 
-                val connectingMorphs = remember {
+                val connectingMorphs = remember(connectingShapes) {
                     buildList {
                         connectingShapes.zipWithNext { a, b ->
                             add(Morph(a, b))
@@ -200,7 +201,7 @@ fun DeviceListScreen(
 
                 var pressed by remember { mutableStateOf(false) }
 
-                val touchMorph = remember {
+                val touchMorph = remember(connectionState) {
                     Morph(
                         if (connectionState == ConnectionState.CONNECTED) MaterialShapes.SoftBurst.normalized() else MaterialShapes.Circle.normalized(),
                         MaterialShapes.Cookie4Sided.normalized()
@@ -360,7 +361,7 @@ fun DeviceListScreen(
                             Box(
                                 modifier = Modifier
                                     .size(72.dp)
-                                    .pointerInput(Unit) {
+                                    .pointerInput(device, connectionState) {
                                         detectTapGestures(
                                             onPress = {
                                                 pressed = true
@@ -368,7 +369,7 @@ fun DeviceListScreen(
                                                 pressed = false
                                             },
                                             onTap = {
-                                                CoroutineScope(Dispatchers.IO).launch {
+                                                ioScope.launch(Dispatchers.IO) {
                                                     when (connectionState) {
                                                         ConnectionState.CONNECTED -> device.disconnect()
                                                         ConnectionState.AVAILABLE -> device.connect()
@@ -514,7 +515,7 @@ fun DeviceListScreen(
                                                         showOffListeningMode = deviceState.controlStates[ControlCommandIdentifier.ALLOW_OFF_OPTION]?.getOrNull(0) == 1.toByte(),
                                                         noiseControlModeValue = deviceState.controlStates[ControlCommandIdentifier.LISTENING_MODE]?.getOrNull(0)?.toInt() ?: 2,
                                                         onNoiseControlModeChanged = { newMode ->
-                                                            CoroutineScope(Dispatchers.IO).launch {
+                                                            ioScope.launch(Dispatchers.IO) {
                                                                 (device as AppleDevice).setControlCommand(
                                                                     ControlCommandIdentifier.LISTENING_MODE,
                                                                     newMode.toByte()
@@ -523,7 +524,7 @@ fun DeviceListScreen(
                                                         },
                                                         adaptiveStrength = deviceState.controlStates[ControlCommandIdentifier.AUTO_ANC_STRENGTH]?.getOrNull(0)?.toInt() ?: 50,
                                                         onAdaptiveStrengthChanged = {
-                                                            CoroutineScope(Dispatchers.IO).launch {
+                                                            ioScope.launch(Dispatchers.IO) {
                                                                 (device as AppleDevice).setControlCommand(
                                                                     ControlCommandIdentifier.AUTO_ANC_STRENGTH,
                                                                     it
@@ -542,9 +543,7 @@ fun DeviceListScreen(
                                                     0
                                                 ) == 1.toByte(),
                                                 onCheckedChange = { newMode: Boolean ->
-                                                    CoroutineScope(
-                                                        Dispatchers.IO
-                                                    ).launch {
+                                                    ioScope.launch(Dispatchers.IO) {
                                                         (device as AppleDevice).setControlCommand(
                                                             ControlCommandIdentifier.CONVERSATION_DETECT_CONFIG,
                                                             newMode

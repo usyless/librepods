@@ -3,10 +3,12 @@ package me.kavishdevar.librepods.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.navigation3.runtime.NavBackStack
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.serializer
 import me.kavishdevar.librepods.core.bluetooth.MacAddress
 import me.kavishdevar.librepods.core.devices.AppleDevice
@@ -33,17 +35,30 @@ fun NavigationRoot(
     val backStack = rememberScreenNavBackStack(
         when {
             showOnboarding -> Screen.Onboarding
-//            showReleaseNotes -> Screen.ReleaseNotes // disabled until I figure out better way to present updates WITH NEW CONFIGS so users don't have to go to settings and find out what's new
             else -> Screen.DeviceList
         }
     )
 
-    val connectedDevice = devices.values.firstOrNull { it.connectionState.collectAsState().value == ConnectionState.CONNECTED }
+    val connectedDevice by produceState<Device<*, *, *>?>(initialValue = null, key1 = devices) {
+        val deviceList = devices.values.toList()
+        if (deviceList.isEmpty()) {
+            value = null
+        } else {
+            combine(
+                deviceList.map { device -> device.connectionState.map { state -> device to state } }
+            ) { pairs ->
+                pairs.firstOrNull { (_, state) -> state == ConnectionState.CONNECTED }?.first
+            }.collect { connected ->
+                value = connected
+            }
+        }
+    }
 
     LaunchedEffect(connectedDevice) {
-        if (connectedDevice != null && !showReleaseNotes) {
-            val targetScreen = when (connectedDevice) {
-                is AppleDevice -> Screen.AppleScreen(connectedDevice.macAddress)
+        val device = connectedDevice
+        if (device != null && !showOnboarding) {
+            val targetScreen = when (device) {
+                is AppleDevice -> Screen.AppleScreen(device.macAddress)
             }
 
             if (targetScreen !in backStack) {

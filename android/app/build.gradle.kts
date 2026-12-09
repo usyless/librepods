@@ -6,12 +6,9 @@ val appVersionCode = rootProject.extra["appVersionCode"] as Int
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.aboutLibraries)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.room3)
-    alias(libs.plugins.protobuf)
-//    alias(libs.plugins.hilt)
     id("kotlin-parcelize")
 }
 
@@ -33,21 +30,6 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
-protobuf {
-    protoc {
-        artifact = libs.protobuf.protoc.get().toString()
-    }
-
-    generateProtoTasks {
-        all().forEach { task ->
-            task.builtins {
-                create("java")
-                create("kotlin")
-            }
-        }
-    }
-}
-
 kotlin {
     compilerOptions {
         optIn.addAll(
@@ -56,8 +38,7 @@ kotlin {
             "kotlinx.coroutines.FlowPreview",
             "kotlinx.serialization.ExperimentalSerializationApi",
             "kotlinx.coroutines.ExperimentalCoroutinesApi",
-            "dev.chrisbanes.haze.ExperimentalHazeApi",
-            "com.google.accompanist.permissions.ExperimentalPermissionsApi"
+            "dev.chrisbanes.haze.ExperimentalHazeApi"
         )
     }
 }
@@ -78,9 +59,14 @@ android {
 
     defaultConfig {
         applicationId = "me.kavishdevar.librepods"
+        minSdk = 37
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
+
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
     buildTypes {
         release {
@@ -99,9 +85,6 @@ android {
             } else {
                 signingConfig = signingConfigs.getByName("debug")
             }
-            defaultConfig {
-                minSdk = 33
-            }
         }
         debug {
             if (releaseSigningAvailable) {
@@ -110,9 +93,6 @@ android {
                 signingConfig = signingConfigs.getByName("debug")
             }
             versionNameSuffix = "-debug"
-            defaultConfig {
-                minSdk = 33
-            }
         }
     }
     productFlavors {
@@ -127,7 +107,6 @@ android {
     }
     buildFeatures {
         compose = true
-        viewBinding = true
         buildConfig = true
     }
     androidResources {
@@ -152,26 +131,18 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.accompanist.permissions)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.foundation.layout)
-    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
-    implementation(libs.annotations)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.constraintlayout)
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)
-    implementation(libs.haze.blur.material3)
     implementation(libs.haze.glass)
-    implementation(libs.haze.glass.material3)
-    implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.compose.material.icons.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.androidx.compose.foundation.layout)
@@ -180,21 +151,11 @@ dependencies {
     implementation(libs.backdrop)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-    implementation(libs.androidx.navigationevent)
     implementation(libs.androidx.room3.runtime)
     ksp(libs.androidx.room3.compiler)
     implementation(libs.kotlinx.serialization.cbor)
     implementation(libs.protobuf.kotlin)
     implementation(libs.materialKolor.material3)
-}
-
-aboutLibraries {
-    export {
-        prettyPrint = true
-        excludeFields = listOf("generated")
-        outputFile = file("src/main/res/raw/aboutlibraries.json")
-    }
 }
 
 val releaseDir = rootProject.file("../release")

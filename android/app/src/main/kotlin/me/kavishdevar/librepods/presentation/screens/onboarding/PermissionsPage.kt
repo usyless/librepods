@@ -1,5 +1,9 @@
 package me.kavishdevar.librepods.presentation.screens.onboarding
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,13 +32,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
@@ -46,7 +57,36 @@ fun PermissionsPage(
     onBackward: () -> Unit,
     onForward: () -> Unit
 ) {
-    val bluetoothPermissionState = rememberPermissionState("android.permission.BLUETOOTH_CONNECT")
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isBluetoothGranted by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.BLUETOOTH_CONNECT
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isBluetoothGranted = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.BLUETOOTH_CONNECT
+                ) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        isBluetoothGranted = granted
+    }
+
     val scrollState = rememberScrollState()
 
     Box(
@@ -67,16 +107,16 @@ fun PermissionsPage(
                 surfaceColor = MaterialTheme.colorScheme.surfaceContainerLow
             ) {
                 val animatedBluetoothIconColor by animateColorAsState(
-                    if (bluetoothPermissionState.status.isGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                    if (isBluetoothGranted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 val animatedBluetoothContainerColor by animateColorAsState(
-                    if (bluetoothPermissionState.status.isGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                    if (isBluetoothGranted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
                 )
 
                 styledListItem(
                     contentText = stringResource(R.string.bluetooth),
-                    onClick = if (!bluetoothPermissionState.status.isGranted) {
-                        { bluetoothPermissionState.launchPermissionRequest() }
+                    onClick = if (!isBluetoothGranted) {
+                        { permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT) }
                     } else null,
                     supportingText = stringResource(R.string.permission_description_bluetooth),
                     orientation = StyledListItemOrientation.Vertical,
@@ -123,14 +163,14 @@ fun PermissionsPage(
                 }
                 Button(
                     onClick = {
-                        if (!bluetoothPermissionState.status.isGranted) {
-                            bluetoothPermissionState.launchPermissionRequest()
+                        if (!isBluetoothGranted) {
+                            permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
                         }
                     },
                     modifier = Modifier
                         .height(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow).height)
                         .weight(1f),
-                    enabled = !bluetoothPermissionState.status.isGranted
+                    enabled = !isBluetoothGranted
                 ) {
                     Text(
                         text = "Grant",
@@ -145,7 +185,7 @@ fun PermissionsPage(
                             IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow)
                         ),
                     shape = IconButtonDefaults.mediumRoundShape,
-                    enabled = bluetoothPermissionState.status.isGranted
+                    enabled = isBluetoothGranted
                 ) {
                     Icon(
                         Icons.AutoMirrored.Default.ArrowForward,

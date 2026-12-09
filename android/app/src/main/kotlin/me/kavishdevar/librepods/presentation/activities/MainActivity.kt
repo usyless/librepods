@@ -82,6 +82,10 @@ class MainActivity : ComponentActivity() {
                             preferredRefreshRate = it.refreshRate
                         }
                     }
+                } else {
+                    window.attributes = window.attributes.apply {
+                        preferredRefreshRate = 0f
+                    }
                 }
             }
 

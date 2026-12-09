@@ -36,11 +36,20 @@ fun AppNavGraph(
     val devices by devicesState
     val context = LocalContext.current
 
-    val appDataRepository by lazy { (context.applicationContext as LibrePodsApplication).appDataRepository }
+    val appDataRepository = remember(context) {
+        (context.applicationContext as LibrePodsApplication).appDataRepository
+    }
 
     val currentDevice: Device<*, *, *>? = devices[backStack.lastOrNull()?.let { (it as? DeviceScreen)?.macAddress }]
 
-    LaunchedEffect(currentDevice) {
+    LaunchedEffect(currentDevice, backStack.size) {
+        if (currentDevice == null && backStack.lastOrNull() is DeviceScreen) {
+            while (backStack.size > 1 && backStack.lastOrNull() is DeviceScreen) {
+                backStack.removeAt(backStack.lastIndex)
+            }
+            return@LaunchedEffect
+        }
+
         val device = currentDevice as? AppleDevice ?: return@LaunchedEffect
 
         var wasConnected = false

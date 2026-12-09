@@ -4,9 +4,11 @@
   <img alt="LibrePods" src="./imgs/banner.png" />
 </picture>
 
-# LibrePods (Simplified Android Fork)
+# LibrePods (Simplified Android 17+ Fork)
 
-This is a stripped-down, Android-only fork of [LibrePods](https://github.com/kavishdevar/librepods) (based on `android/rewrite`) focused strictly on **in-app battery status** and **AirPods settings toggles**.
+This is a stripped-down, **Android 17+ (`minSdk = 37`, `arm64-v8a`) only** fork of [LibrePods](https://github.com/kavishdevar/librepods) (based on `android/rewrite`) focused strictly on **in-app battery status** and **AirPods settings toggles**.
+
+> **Requirements:** Android 17 (API 37) or newer on an `arm64-v8a` device. Pre-Android 17 compatibility checks, workarounds, and 32-bit/x86 ABIs have been removed.
 
 ## What is Included
 
@@ -32,7 +34,7 @@ This is a stripped-down, Android-only fork of [LibrePods](https://github.com/kav
 - **No BLE scanning or automatic connection** — Removed `BLEManager`, BLE settings, proximity auto-connect, and disconnect-when-not-wearing automation.
 - **No overlays** — Removed Dynamic Island and Proximity Card overlays.
 - **No head gestures, heart rate monitoring, or audio recording** — Removed head tracking/gestures, Health Connect heart rate tracking, and AAC-ELD microphone recording.
-- **Android only** — Removed Linux, desktop extras, and non-Android CI workflows.
+- **Android 17+ only** — Targets `minSdk = 37` (`arm64-v8a` only) and removed pre-Android 17 device compatibility checks/bypass screens (`RootlessSupport`, `NotSupportedPage`), Linux, desktop extras, and non-Android CI workflows.
 
 ## Building
 

@@ -96,7 +96,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
 
@@ -123,7 +123,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             RenameScreen(
@@ -152,7 +152,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
 
@@ -168,7 +168,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             VersionScreen(
@@ -181,7 +181,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             HearingProtectionScreen(
@@ -194,7 +194,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             EqualizerRoute(
@@ -207,7 +207,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             LongPress(
@@ -221,7 +221,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             CallControlScreen(
@@ -241,7 +241,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             MicrophoneSettingsRoute(
@@ -269,7 +269,7 @@ fun RenderScreenContent(
             val device = devices[screen.macAddress] as? AppleDevice ?: return
             val factory = createAppleViewModelFactory(device, appDataRepository)
             val appleViewModel: AppleViewModel = viewModel(
-                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
                 factory = factory
             )
             DebugRoute(

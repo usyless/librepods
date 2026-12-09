@@ -19,7 +19,6 @@
 package me.kavishdevar.librepods.presentation.components.primitives
 
 import android.graphics.RuntimeShader
-import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
@@ -150,9 +149,8 @@ fun StyledButton(
             var isPressed by remember { mutableStateOf(false) }
 
             val interactiveHighlightShader = remember {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    RuntimeShader(
-                        """
+                RuntimeShader(
+                    """
 uniform float2 size;
 layout(color) uniform half4 color;
 uniform float radius;
@@ -164,10 +162,7 @@ half4 main(float2 coord) {
     float intensity = smoothstep(radius, radius * 0.5, dist);
     return color * intensity;
 }"""
-                    )
-                } else {
-                    null
-                }
+                )
             }
 
             Row(
@@ -277,36 +272,29 @@ half4 main(float2 coord) {
                                 onDrawFront = {
                                     val progress = progressAnimation.value.fastCoerceIn(0f, 1f)
                                     if (progress > 0f) {
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && interactiveHighlightShader != null) {
-                                            drawRect(
-                                                Color.White.copy(0.1f * progress),
-                                                blendMode = BlendMode.Plus
+                                        drawRect(
+                                            Color.White.copy(0.1f * progress),
+                                            blendMode = BlendMode.Plus
+                                        )
+                                        interactiveHighlightShader.apply {
+                                            val offset =
+                                                pressStartPosition + offsetAnimation.value
+                                            setFloatUniform("size", size.width, size.height)
+                                            setColorUniform(
+                                                "color",
+                                                Color.White.copy(0.15f * progress).toArgb()
                                             )
-                                            interactiveHighlightShader.apply {
-                                                val offset =
-                                                    pressStartPosition + offsetAnimation.value
-                                                setFloatUniform("size", size.width, size.height)
-                                                setColorUniform(
-                                                    "color",
-                                                    Color.White.copy(0.15f * progress).toArgb()
-                                                )
-                                                setFloatUniform("radius", size.maxDimension)
-                                                setFloatUniform(
-                                                    "offset",
-                                                    offset.x.fastCoerceIn(0f, size.width),
-                                                    offset.y.fastCoerceIn(0f, size.height)
-                                                )
-                                            }
-                                            drawRect(
-                                                ShaderBrush(interactiveHighlightShader),
-                                                blendMode = BlendMode.Plus
-                                            )
-                                        } else {
-                                            drawRect(
-                                                Color.White.copy(0.25f * progress),
-                                                blendMode = BlendMode.Plus
+                                            setFloatUniform("radius", size.maxDimension)
+                                            setFloatUniform(
+                                                "offset",
+                                                offset.x.fastCoerceIn(0f, size.width),
+                                                offset.y.fastCoerceIn(0f, size.height)
                                             )
                                         }
+                                        drawRect(
+                                            ShaderBrush(interactiveHighlightShader),
+                                            blendMode = BlendMode.Plus
+                                        )
                                     }
                                 }
                             )

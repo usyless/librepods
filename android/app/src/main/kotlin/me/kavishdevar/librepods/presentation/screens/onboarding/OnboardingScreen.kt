@@ -1,6 +1,5 @@
 package me.kavishdevar.librepods.presentation.screens.onboarding
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +32,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -44,19 +42,14 @@ import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.Design
 import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
-import me.kavishdevar.librepods.utils.bypassDeviceCheck
-import me.kavishdevar.librepods.utils.isSupported
 
 @Composable
 fun OnboardingScreen(
     onOnboardingComplete: () -> Unit,
 ) {
-    val sharedPreferences = LocalContext.current.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    val isSupported = isSupported(sharedPreferences)
-
     val state = rememberCarouselState(
         initialItem = 0,
-        itemCount = { 4 }
+        itemCount = { 3 }
     )
 
     val topPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -65,7 +58,6 @@ fun OnboardingScreen(
     val titles = listOf(
         null,
         stringResource(R.string.privacy_policy),
-        stringResource(R.string.not_supported),
         stringResource(R.string.permissions),
     )
 
@@ -73,8 +65,7 @@ fun OnboardingScreen(
 
     BackHandler(enabled = state.canScrollBackward) {
         animationScope.launch {
-            val targetItem = if (isSupported && state.currentItem == 3) 1 else state.currentItem - 1
-            state.animateScrollToItem(targetItem)
+            state.animateScrollToItem(state.currentItem - 1)
         }
     }
 
@@ -181,23 +172,16 @@ fun OnboardingScreen(
                                 PrivacyPolicyPage(
                                     onForward = {
                                         animationScope.launch {
-                                            if (isSupported) state.animateScrollToItem(3) else state.animateScrollToItem(2)
+                                            state.animateScrollToItem(2)
                                         }
                                     }
                                 )
                             }
                             2 -> {
-                                NotSupportedPage(
-                                    bypassCompatibilityCheck = {
-                                        bypassDeviceCheck(sharedPreferences)
-                                    }
-                                )
-                            }
-                            3 -> {
                                 PermissionsPage(
                                     onBackward = {
                                         animationScope.launch {
-                                            if (state.canScrollBackward) state.animateScrollToItem(if (isSupported) 1 else 2)
+                                            if (state.canScrollBackward) state.animateScrollToItem(1)
                                         }
                                     },
                                     onForward = onOnboardingComplete
