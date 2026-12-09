@@ -35,23 +35,11 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Cache Android SDK & NDK
-        id: sdk-cache
-        uses: actions/cache@v6
-        with:
-          path: |
-            ${{ env.ANDROID_HOME }}/ndk/30.0.14904198
-            ${{ env.ANDROID_HOME }}/cmake/3.22.1
-            ${{ env.ANDROID_HOME }}/platforms/android-37
-            ${{ env.ANDROID_HOME }}/build-tools
-            ${{ env.ANDROID_HOME }}/licenses
-          key: android-sdk-37-ndk-30.0.14904198-cmake-3.22.1-v1
+      - name: Accept Licenses
+        run: yes | sdkmanager --licenses
 
-      - name: Install Android SDK & NDK components
-        if: steps.sdk-cache.outputs.cache-hit != 'true'
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "ndk;30.0.14904198" "cmake;3.22.1" "platforms;android-37"
+      - name: Install NDK
+        run: sdkmanager "ndk;30.0.14904198"
 
       - name: Decode keystore (if configured)
         if: ${{ env.HAS_KEYSTORE == 'true' }}
