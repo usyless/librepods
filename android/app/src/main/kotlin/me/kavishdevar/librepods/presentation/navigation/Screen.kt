@@ -81,6 +81,11 @@ sealed interface Screen : NavKey {
     ) : DeviceScreen
 
     @Serializable
+    data class HeartRate(
+        override val macAddress: MacAddress
+    ) : DeviceScreen
+
+    @Serializable
     data object AppAccessibilitySettings : Screen
 
     @Serializable

@@ -100,6 +100,7 @@ fun AppleSettingsRoute(
     navigateToVersion: () -> Unit,
     navigateToCallControlScreen: (action: String) -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
+    navigateToHeartRateScreen: () -> Unit,
     navigateToDebugScreen: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -120,6 +121,7 @@ fun AppleSettingsRoute(
         navigateToVersion = navigateToVersion,
         navigateToCallControlScreen = navigateToCallControlScreen,
         navigateToMicrophoneSettings = navigateToMicrophoneSettings,
+        navigateToHeartRateScreen = navigateToHeartRateScreen,
         navigateToDebugScreen = navigateToDebugScreen,
     )
 }
@@ -142,6 +144,7 @@ fun AppleSettingsScreen(
     navigateToVersion: () -> Unit,
     navigateToCallControlScreen: (action: String) -> Unit,
     navigateToMicrophoneSettings: () -> Unit,
+    navigateToHeartRateScreen: () -> Unit,
     navigateToDebugScreen: () -> Unit,
 ) {
     val state = uiState.state
@@ -292,6 +295,19 @@ fun AppleSettingsScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
+                }
+            }
+
+            if (baseCapabilities.contains(BaseCapability.HRM)) {
+                item(key = "spacer_heart_rate") {
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+                item(key = "heart_rate") {
+                    StyledListItem(
+                        contentText = stringResource(R.string.heart_rate),
+                        onClick = navigateToHeartRateScreen,
+                        supportingText = state.currentHeartRate?.let { "${it.bpm} bpm" },
+                    )
                 }
             }
 
@@ -496,6 +512,7 @@ fun AppleSettingsScreenPreviewApple() {
             navigateToVersion = {},
             navigateToCallControlScreen = {},
             navigateToMicrophoneSettings = {},
+            navigateToHeartRateScreen = {},
             navigateToDebugScreen = {},
         )
     }
@@ -525,6 +542,7 @@ fun AppleSettingsScreenPreviewMaterial() {
             navigateToVersion = {},
             navigateToCallControlScreen = {},
             navigateToMicrophoneSettings = {},
+            navigateToHeartRateScreen = {},
             navigateToDebugScreen = {},
         )
     }

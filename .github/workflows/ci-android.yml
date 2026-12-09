@@ -27,9 +27,6 @@ jobs:
           distribution: zulu
           java-version: 25
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -72,6 +69,10 @@ jobs:
           VERSION_OUTPUT=$(./gradlew -q printAppVersion)
           echo "$VERSION_OUTPUT" | sed -n 's/^VERSION_NAME=/app_version=/p' >> "$GITHUB_OUTPUT"
           echo "$VERSION_OUTPUT" | sed -n 's/^VERSION_CODE=/version_code=/p' >> "$GITHUB_OUTPUT"
+
+      - name: Stop Gradle Daemons
+        run: ./gradlew --stop
+        working-directory: android
 
       - id: vars
         run: echo "short_sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"

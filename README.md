@@ -22,6 +22,7 @@ This is a stripped-down, **Android 17+ (`minSdk = 37`, `arm64-v8a`) only** fork 
   - Microphone Mode (Automatic / Always Left / Always Right)
   - Sleep Detection & Optimized Battery Charging
   - Hearing Protection (Workspace Use / PPE)
+  - Manual Heart Rate Measurement (on supported AirPods; foreground-only, stops automatically on exit)
   - AirPods Accessibility settings (Press Speed, Press & Hold Duration, Noise Cancellation with One AirPod, Tone Volume, Volume Swipe Control & Speed)
   - Rename AirPods & Device Info / Firmware Version
 
@@ -33,7 +34,7 @@ This is a stripped-down, **Android 17+ (`minSdk = 37`, `arm64-v8a`) only** fork 
 - **Minimal permissions** — Only requests `android.permission.BLUETOOTH_CONNECT`. Removed `BLUETOOTH_SCAN`, `BLUETOOTH_ADVERTISE`, `POST_NOTIFICATIONS`, `SYSTEM_ALERT_WINDOW`, phone/call permissions, Health Connect permissions, and protected system permissions.
 - **No BLE scanning or automatic connection** — Removed `BLEManager`, BLE settings, proximity auto-connect, and disconnect-when-not-wearing automation.
 - **No overlays** — Removed Dynamic Island and Proximity Card overlays.
-- **No head gestures, heart rate monitoring, or audio recording** — Removed head tracking/gestures, Health Connect heart rate tracking, and AAC-ELD microphone recording.
+- **No head gestures, background heart rate tracking, or audio recording** — Removed head tracking/gestures, Health Connect / background heart rate logging & alerts, and AAC-ELD microphone recording.
 - **Android 17+ only** — Targets `minSdk = 37` (`arm64-v8a` only) and removed pre-Android 17 device compatibility checks/bypass screens (`RootlessSupport`, `NotSupportedPage`), Linux, desktop extras, and non-Android CI workflows.
 
 ## Building

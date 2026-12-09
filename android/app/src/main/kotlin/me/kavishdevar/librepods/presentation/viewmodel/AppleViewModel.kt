@@ -20,9 +20,11 @@ package me.kavishdevar.librepods.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.core.bluetooth.aacp.types.ControlCommandIdentifier
 import me.kavishdevar.librepods.core.data.StemAction
 import me.kavishdevar.librepods.core.devices.AppleDevice
@@ -108,6 +110,18 @@ class AppleViewModel(
     fun setCustomEq(low: Int, mid: Int, high: Int) = device.setCustomEq(low, mid, high)
 
     fun sendRawPacket(data: ByteArray): Boolean = device.sendRawPacket(data)
+
+    fun startHr() {
+        viewModelScope.launch(Dispatchers.IO) {
+            device.startHr()
+        }
+    }
+
+    fun stopHr() {
+        viewModelScope.launch(Dispatchers.IO) {
+            device.stopHr()
+        }
+    }
 
     fun updateSettings(transform: (AppleSettings) -> AppleSettings) = device.updateSettings(transform)
 }

@@ -24,6 +24,7 @@ import me.kavishdevar.librepods.presentation.screens.apple.CallControlScreen
 import me.kavishdevar.librepods.presentation.screens.apple.DebugRoute
 import me.kavishdevar.librepods.presentation.screens.apple.EqualizerRoute
 import me.kavishdevar.librepods.presentation.screens.apple.HearingProtectionScreen
+import me.kavishdevar.librepods.presentation.screens.apple.HeartRateRoute
 import me.kavishdevar.librepods.presentation.screens.apple.LongPress
 import me.kavishdevar.librepods.presentation.screens.apple.MicrophoneSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.apple.RenameScreen
@@ -115,6 +116,7 @@ fun RenderScreenContent(
                 navigateToVersion = { navigate(Screen.VersionInfo(screen.macAddress)) },
                 navigateToCallControlScreen = { navigate(Screen.CallControl(screen.macAddress, it)) },
                 navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings(screen.macAddress)) },
+                navigateToHeartRateScreen = { navigate(Screen.HeartRate(screen.macAddress)) },
                 navigateToDebugScreen = { navigate(Screen.Debug(screen.macAddress)) },
             )
         }
@@ -273,6 +275,19 @@ fun RenderScreenContent(
                 factory = factory
             )
             DebugRoute(
+                viewModel = appleViewModel,
+                navigateBack = navigateBack
+            )
+        }
+
+        is Screen.HeartRate -> {
+            val device = devices[screen.macAddress] as? AppleDevice ?: return
+            val factory = createAppleViewModelFactory(device, appDataRepository)
+            val appleViewModel: AppleViewModel = viewModel(
+                key = "${screen.macAddress.value}:${System.identityHashCode(device)}:${device.connectionNumber.value}",
+                factory = factory
+            )
+            HeartRateRoute(
                 viewModel = appleViewModel,
                 navigateBack = navigateBack
             )
